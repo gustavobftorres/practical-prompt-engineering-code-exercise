@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "exportedAt": "2025-03-16T12:00:00.000Z",
+  "stats": {
+    "totalPrompts": 2,
+    "averageRating": 4,
+    "ratedCount": 2,
+    "mostUsedModel": "GPT-4",
+    "modelUsage": {
+      "GPT-4": 2
+    },
+    "exportedCount": 2
+  },
+  "prompts": [
+    {
+      "id": "sample1",
+      "title": "Sample Prompt 1",
+      "content": "Explain quantum computing in simple terms.",
+      "rating": 5,
+      "notes": "Great for beginners",
+      "metadata": {
+        "model": "GPT-4",
+        "createdAt": "2025-03-15T10:00:00.000Z",
+        "updatedAt": "2025-03-15T10:00:00.000Z",
+        "tokenEstimate": {
+          "min": 4,
+          "max": 12,
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "sample2",
+      "title": "Sample Prompt 2",
+      "content": "Write a Python function to sort a list.",
+      "rating": 3,
+      "notes": "",
+      "metadata": {
+        "model": "GPT-4",
+        "createdAt": "2025-03-15T11:00:00.000Z",
+        "updatedAt": "2025-03-15T11:00:00.000Z",
+        "tokenEstimate": {
+          "min": 5,
+          "max": 15,
+          "confidence": "high"
+        }
+      }
+    }
+  ]
+}

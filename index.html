@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Prompt Library</h1>
+      <p class="subtitle">Save and manage your prompts</p>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="export-btn">Export</button>
+        <label class="btn btn-secondary btn-import" for="import-file-input">Import</label>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <form id="prompt-form">
+      <div class="form-group">
+        <label for="prompt-title">Title</label>
+        <input type="text" id="prompt-title" placeholder="Enter prompt title" required>
+      </div>
+      <div class="form-group">
+        <label for="prompt-content">Content</label>
+        <textarea id="prompt-content" rows="4" placeholder="Enter prompt content" required></textarea>
+      </div>
+      <div class="form-group form-row">
+        <div>
+          <label for="prompt-model">Model</label>
+          <input type="text" id="prompt-model" placeholder="e.g. GPT-4" maxlength="100">
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="prompt-is-code">
+          <label for="prompt-is-code">Code content</label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Prompt</button>
+    </form>
+
+    <section class="prompts-section">
+      <h2>Saved Prompts</h2>
+      <div id="prompts-list"></div>
+    </section>
+  </div>
+
+  <!-- Import conflict / options modal -->
+  <div id="import-conflict-overlay" class="modal-overlay" aria-hidden="true">
+    <div id="import-conflict-modal" class="modal" role="dialog" aria-labelledby="conflict-modal-title">
+      <h3 id="conflict-modal-title">Import Options</h3>
+      <p data-conflict-message>Found duplicate prompts. How would you like to handle them?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-choice="merge">Merge (keep existing)</button>
+        <button type="button" class="btn btn-primary" data-choice="merge-overwrite">Merge (overwrite duplicates)</button>
+        <button type="button" class="btn btn-danger" data-choice="replace">Replace all data</button>
+        <button type="button" class="btn btn-secondary" data-choice="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replace confirmation modal -->
+  <div id="import-replace-overlay" class="modal-overlay" aria-hidden="true">
+    <div id="import-replace-modal" class="modal" role="dialog" aria-labelledby="replace-modal-title">
+      <h3 id="replace-modal-title">Replace All Data?</h3>
+      <p>This will remove all current prompts and replace them with the imported file. This cannot be undone (a backup will be created).</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="replace-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="replace-confirm-btn">Replace All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for import/export feedback -->
+  <div id="import-export-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="metadata.js"></script>
+  <script src="export-import.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
