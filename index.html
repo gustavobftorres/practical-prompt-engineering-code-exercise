@@ -1,75 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prompt Library</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="app-header">
-    <h1>Prompt Library</h1>
-    <div class="header-tools" role="region" aria-label="Data tools">
-      <button type="button" id="export-btn" class="tool-btn" aria-label="Export prompts">Export</button>
-      <button type="button" id="import-btn" class="tool-btn" aria-label="Import prompts">Import</button>
-      <input type="file" id="import-file" accept="application/json" hidden aria-hidden="true" />
+  <div class="container">
+    <header>
+      <h1>Prompt Library</h1>
+      <p class="subtitle">Save and manage your prompts</p>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="export-btn">Export</button>
+        <label class="btn btn-secondary btn-import" for="import-file-input">Import</label>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <form id="prompt-form">
+      <div class="form-group">
+        <label for="prompt-title">Title</label>
+        <input type="text" id="prompt-title" placeholder="Enter prompt title" required>
+      </div>
+      <div class="form-group">
+        <label for="prompt-content">Content</label>
+        <textarea id="prompt-content" rows="4" placeholder="Enter prompt content" required></textarea>
+      </div>
+      <div class="form-group form-row">
+        <div>
+          <label for="prompt-model">Model</label>
+          <input type="text" id="prompt-model" placeholder="e.g. GPT-4" maxlength="100">
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="prompt-is-code">
+          <label for="prompt-is-code">Code content</label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Prompt</button>
+    </form>
+
+    <section class="prompts-section">
+      <h2>Saved Prompts</h2>
+      <div id="prompts-list"></div>
+    </section>
+  </div>
+
+  <!-- Import conflict / options modal -->
+  <div id="import-conflict-overlay" class="modal-overlay" aria-hidden="true">
+    <div id="import-conflict-modal" class="modal" role="dialog" aria-labelledby="conflict-modal-title">
+      <h3 id="conflict-modal-title">Import Options</h3>
+      <p data-conflict-message>Found duplicate prompts. How would you like to handle them?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-choice="merge">Merge (keep existing)</button>
+        <button type="button" class="btn btn-primary" data-choice="merge-overwrite">Merge (overwrite duplicates)</button>
+        <button type="button" class="btn btn-danger" data-choice="replace">Replace all data</button>
+        <button type="button" class="btn btn-secondary" data-choice="cancel">Cancel</button>
+      </div>
     </div>
-  </header>
+  </div>
 
-  <main class="layout">
-    <section class="panel" aria-labelledby="form-heading">
-      <h2 id="form-heading" class="panel-title">Add Prompt</h2>
-      <form id="prompt-form" novalidate>
-        <div class="field-group">
-          <label for="prompt-title">Title</label>
-          <input type="text" id="prompt-title" name="title" placeholder="e.g. Blog Idea Generator" maxlength="120" required />
-          <p class="field-hint" id="title-hint">Required. Max 120 characters.</p>
-        </div>
-        <div class="field-group">
-          <label for="model-name">Model</label>
-          <input type="text" id="model-name" name="model" placeholder="e.g. gpt-4o-mini" maxlength="100" required />
-          <p class="field-hint" id="model-hint">Required. Model identifier (max 100 chars).</p>
-        </div>
-        <div class="field-group">
-          <label for="prompt-content">Content</label>
-          <textarea id="prompt-content" name="content" placeholder="Enter the full prompt here..." rows="6" required></textarea>
-          <p class="field-hint" id="content-hint">Required.</p>
-        </div>
-        <div class="actions">
-          <button type="submit" id="save-btn">Save Prompt</button>
-        </div>
-        <div id="form-error" class="form-error" role="alert" aria-live="polite"></div>
-      </form>
-    </section>
-
-    <section class="panel" aria-labelledby="saved-prompts-heading">
-      <div class="panel-header">
-        <h2 id="saved-prompts-heading" class="panel-title">Saved Prompts</h2>
-        <span id="prompt-count" class="count-badge" aria-live="polite"></span>
+  <!-- Replace confirmation modal -->
+  <div id="import-replace-overlay" class="modal-overlay" aria-hidden="true">
+    <div id="import-replace-modal" class="modal" role="dialog" aria-labelledby="replace-modal-title">
+      <h3 id="replace-modal-title">Replace All Data?</h3>
+      <p>This will remove all current prompts and replace them with the imported file. This cannot be undone (a backup will be created).</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="replace-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="replace-confirm-btn">Replace All</button>
       </div>
-      <div id="import-export-messages" class="iemessages" role="alert" aria-live="polite" hidden></div>
-      <div id="prompts-empty" class="empty-state" hidden>
-        <p>No prompts saved yet. Add your first one!</p>
-      </div>
-      <div id="prompts-list" class="cards" aria-live="polite"></div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <template id="prompt-card-template">
-    <article class="card" data-id="">
-      <div class="card-main">
-        <h3 class="card-title"></h3>
-        <p class="card-preview"></p>
-        <div class="prompt-meta" data-role="metadata"></div>
-      </div>
-      <div class="card-actions">
-        <button class="delete-btn" type="button" aria-label="Delete prompt">Delete</button>
-      </div>
-    </article>
-  </template>
+  <!-- Toast for import/export feedback -->
+  <div id="import-export-toast" class="toast" role="status" aria-live="polite"></div>
 
-  <footer class="app-footer">Local-only storage. Clearing browser data will remove prompts.</footer>
-
-  <script src="script.js"></script>
+  <script src="metadata.js"></script>
+  <script src="export-import.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
